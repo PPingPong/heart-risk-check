@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Heart risk check</title>
+<meta name="description" content="Seven questions, one tap: where you stand against 70,000 people in a cardiovascular study.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 28S3 20 3 11a6.5 6.5 0 0 1 13-1 6.5 6.5 0 0 1 13 1c0 9-13 17-13 17z' fill='%23eb6834'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f4f3f0; --card: #fcfcfb; --ink: #0b0b0b; --ink2: #52514e; --ink3: #8a8984;
+    --line: #e4e3df; --field: #f1f0ed;
+    --blue: #2a78d6; --blue-soft: #dcebfa; --orange: #eb6834; --orange-soft: #fbe1d6;
+    --accent: #0b0b0b; --accent-ink: #fcfcfb;
+    --r: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #121211; --card: #1a1a19; --ink: #f0efec; --ink2: #c3c2b7; --ink3: #8f8e86;
+      --line: #2e2d2b; --field: #242422;
+      --blue: #3987e5; --blue-soft: #1c3350; --orange: #d95926; --orange-soft: #3d2116;
+      --accent: #f0efec; --accent-ink: #121211;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--ink);
+    -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+  }
+  .screen {
+    min-height: 100dvh; max-width: 440px; margin: 0 auto;
+    display: flex; flex-direction: column;
+    padding: max(14px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom));
+    gap: 8px;
+  }
+  [hidden] { display: none !important; }
+
+  header h1 { font-size: 22px; letter-spacing: -0.02em; line-height: 1.15; }
+  header p { color: var(--ink2); font-size: 13.5px; margin-top: 3px; }
+
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--r);
+    padding: 7px 11px;
+  }
+  label.f, .q { display: block; font-size: 12.5px; color: var(--ink2); font-weight: 550; }
+  input[type=number] {
+    width: 100%; border: 0; background: transparent; color: var(--ink);
+    font: 600 21px/1.2 inherit; padding: 2px 0 0; outline: none;
+    -moz-appearance: textfield;
+  }
+  input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  input::placeholder { color: var(--ink3); font-weight: 500; }
+  .unit { color: var(--ink3); font-size: 13px; font-weight: 500; margin-left: 2px; }
+  .inwrap { display: flex; align-items: baseline; }
+  .card:focus-within { border-color: var(--ink2); }
+  .card.bad { border-color: var(--orange); }
+
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 6px; }
+  .seg button {
+    border: 0; border-radius: 9px; background: var(--field); color: var(--ink2);
+    font: 600 14.5px inherit; padding: 7px 0; min-height: 36px; cursor: pointer;
+  }
+  .seg button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); }
+  .seg button:focus-visible, .btn:focus-visible, .tab:focus-visible, .switch:focus-visible {
+    outline: 2px solid var(--blue); outline-offset: 2px;
+  }
+
+  .switch {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    width: 100%; border: 1px solid var(--line); background: var(--card);
+    border-radius: var(--r); padding: 8px 12px; color: var(--ink);
+    font: 600 14.5px inherit; text-align: left; cursor: pointer;
+  }
+  .switch small { display: block; font-weight: 450; color: var(--ink2); font-size: 12px; margin-top: 1px; }
+  .knob { width: 42px; height: 25px; border-radius: 99px; background: var(--line); position: relative; flex: none; transition: background .15s; }
+  .knob::after { content: ""; position: absolute; top: 3px; left: 3px; width: 19px; height: 19px; border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 1px 2px #0003; }
+  .switch[aria-checked=true] .knob { background: var(--blue); }
+  .switch[aria-checked=true] .knob::after { transform: translateX(17px); }
+
+  .spacer { flex: 1; }
+  .btn {
+    width: 100%; border: 0; border-radius: var(--r); padding: 15px; min-height: 52px;
+    background: var(--accent); color: var(--accent-ink); font: 650 17px inherit; cursor: pointer;
+  }
+  .btn:disabled { opacity: .35; cursor: default; }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); font-weight: 600; }
+  .msg { font-size: 12.5px; color: var(--orange); min-height: 16px; text-align: center; }
+  .fine { font-size: 11.5px; color: var(--ink3); text-align: center; line-height: 1.35; }
+
+  /* results */
+  .hero { padding: 11px 14px 10px; }
+  .hero .k { font-size: 12.5px; color: var(--ink2); font-weight: 550; }
+  .hero .big { font-size: 36px; font-weight: 750; letter-spacing: -0.03em; line-height: 1.05; margin-top: 2px; }
+  .hero .big span { font-size: 17px; font-weight: 600; color: var(--ink2); letter-spacing: 0; }
+  .verdict { display: flex; align-items: center; gap: 8px; margin-top: 9px; font-size: 14px; font-weight: 600; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .compare { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink2); }
+  .compare b { color: var(--ink); }
+  .compare p { margin-bottom: 5px; }
+  .scores { width: 100%; border-collapse: collapse; line-height: 1.3; }
+  .scores th, .scores td { padding: 1px 0; text-align: right; font-variant-numeric: tabular-nums; }
+  .scores th:first-child { text-align: left; font-weight: 500; }
+  .scores thead th { font-size: 12px; color: var(--ink3); font-weight: 600; }
+  .scores td { width: 46px; font-size: 15px; font-weight: 700; color: var(--ink); }
+  .scores thead th:not(:first-child) { width: 46px; }
+
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--field); padding: 4px; border-radius: 12px; }
+  .tab { border: 0; background: transparent; border-radius: 9px; padding: 8px 2px; min-height: 40px; font: 600 12.5px inherit; color: var(--ink2); cursor: pointer; }
+  .tab[aria-selected=true] { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px #0002; }
+  .chart { padding: 10px 12px 9px; flex: 1; max-height: 620px; display: flex; flex-direction: column; min-height: 0; }
+  #resultScreen { justify-content: center; }
+  .chart .plot { flex: 1 0 var(--min, 100px); position: relative; margin-top: 8px; }
+  .chart .plot svg { position: absolute; inset: 0; height: 100%; margin: 0; }
+  .chart h2 { font-size: 16px; letter-spacing: -0.01em; }
+  .chart .lead { font-size: 13px; color: var(--ink2); margin-top: 3px; line-height: 1.35; }
+  .chart svg { width: 100%; height: auto; display: block; margin-top: 8px; overflow: visible; }
+  .chart svg text { font-family: inherit; }
+  .chart .foot { font-size: 11.5px; color: var(--ink3); margin-top: auto; padding-top: 8px; line-height: 1.35; }
+  .nav { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+  .nav .btn { min-height: 48px; padding: 12px; font-size: 16px; }
+  .chart .about { font-size: 11.5px; color: var(--ink2); margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); line-height: 1.35; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .row.one{grid-template-columns:1fr}
+  @media (max-height:700px){
+    .screen{padding-top:10px;padding-bottom:10px}
+    header h1,.hero .big{margin-bottom:2px}
+    .chart .foot{font-size:11px;line-height:1.3;padding-top:4px}
+    .chart p.lead{margin:2px 0 6px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================ FORM ============================ -->
+<main class="screen" id="formScreen" aria-labelledby="t1">
+  <header>
+    <h1 id="t1">Heart risk check</h1>
+    <p>7 questions. See where you stand among about 70,000 people.</p>
+  </header>
+
+  <div class="row">
+    <div class="card" id="c-age"><label class="f" for="age">Age</label>
+      <div class="inwrap"><input id="age" type="number" inputmode="numeric" placeholder="35" min="18" max="100"><span class="unit">yrs</span></div></div>
+    <div class="card"><span class="q" id="l-sex">Sex</span>
+      <div class="seg" role="group" aria-labelledby="l-sex" data-k="sex">
+        <button type="button" data-v="0" aria-pressed="false">Female</button>
+        <button type="button" data-v="1" aria-pressed="false">Male</button></div></div>
+  </div>
+
+  <div class="row">
+    <div class="card" id="c-height"><label class="f" for="height">Height</label>
+      <div class="inwrap"><input id="height" type="number" inputmode="numeric" placeholder="170" min="120" max="220"><span class="unit">cm</span></div></div>
+    <div class="card" id="c-weight"><label class="f" for="weight">Weight</label>
+      <div class="inwrap"><input id="weight" type="number" inputmode="decimal" placeholder="70" min="30" max="200"><span class="unit">kg</span></div></div>
+  </div>
+
+  <div class="row">
+    <div class="card"><span class="q" id="l-smoking">Do you smoke?</span>
+      <div class="seg" role="group" aria-labelledby="l-smoking" data-k="smoking">
+        <button type="button" data-v="0" aria-pressed="false">No</button>
+        <button type="button" data-v="1" aria-pressed="false">Yes</button></div></div>
+    <div class="card"><span class="q" id="l-active">Exercise regularly?</span>
+      <div class="seg" role="group" aria-labelledby="l-active" data-k="physical_activity">
+        <button type="button" data-v="0" aria-pressed="false">No</button>
+        <button type="button" data-v="1" aria-pressed="false">Yes</button></div></div>
+  </div>
+  <div class="row one">
+    <div class="card"><span class="q" id="l-diab">Diabetes or high blood sugar?</span>
+      <div class="seg" role="group" aria-labelledby="l-diab" data-k="diabetes_glucose">
+        <button type="button" data-v="0" aria-pressed="false">No</button>
+        <button type="button" data-v="1" aria-pressed="false">Yes</button></div></div>
+  </div>
+
+  <div class="spacer"></div>
+  <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  <button type="button" class="btn" id="submit" disabled>See my result</button>
+  <p class="fine">A student demo, not medical advice. Built on 68,612 clinic records; not tested in Singapore. Nothing you type is sent or stored.</p>
+</main>
+
+<!-- ============================ RESULT ============================ -->
+<main class="screen" id="resultScreen" hidden aria-labelledby="t2">
+  <section class="card hero" aria-live="polite">
+    <h1 class="sr" id="t2">Your result</h1>
+    <div class="k" id="heroKey">Your score is higher than</div>
+    <div class="big" id="heroBig">0 <span>in 100 people</span></div>
+    <div class="verdict" id="verdict"></div>
+    <div class="compare" id="compare" hidden></div>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Charts">
+    <button class="tab" role="tab" id="tab0" aria-selected="true" aria-controls="chart">1 · Where</button>
+    <button class="tab" role="tab" id="tab1" aria-selected="false" aria-controls="chart">2 · Why</button>
+    <button class="tab" role="tab" id="tab2" aria-selected="false" aria-controls="chart">3 · Like you</button>
+  </div>
+
+  <section class="card chart" id="chart" role="tabpanel" aria-labelledby="tab0"></section>
+
+  <div class="nav">
+    <button type="button" class="btn ghost" id="edit">Edit</button>
+    <button type="button" class="btn" id="next">Next chart</button>
+  </div>
+</main>
+
+<script>
+const DATA = /*FORM_DATA_START*/{"source": "Sulianova cardiovascular dataset, about 70,000 people examined in clinic; held-out test set of 13,723", "note": "Ranks and observed rates only. The models use balanced class weights, so raw probabilities are not real-world risk.", "questionnaire": {"label": "7 questionnaire answers", "n_train": 54889, "n_test": 13723, "test_roc_auc": 0.6713, "intercept": -0.00019, "features": [{"name": "age_years", "label": "Age", "mean": 53.29729, "scale": 6.74756, "coef": 0.47457, "min": 29.7, "max": 64.9}, {"name": "sex", "label": "Sex (male)", "mean": 0.35054, "scale": 0.47714, "coef": 0.07451, "min": 0.0, "max": 1.0}, {"name": "bmi", "label": "BMI", "mean": 27.47606, "scale": 5.23913, "coef": 0.36604, "min": 11.7, "max": 69.5}, {"name": "smoking", "label": "Smoking", "mean": 0.08754, "scale": 0.28263, "coef": -0.02591, "min": 0.0, "max": 1.0}, {"name": "physical_activity", "label": "Physically active", "mean": 0.80329, "scale": 0.39751, "coef": -0.07788, "min": 0.0, "max": 1.0}, {"name": "diabetes_glucose", "label": "Diabetes / high blood sugar", "mean": 0.15063, "scale": 0.35769, "coef": 0.1097, "min": 0.0, "max": 1.0}], "quantiles": [0.12587, 0.15936, 0.16934, 0.17685, 0.18046, 0.18567, 0.18837, 0.19089, 0.1931, 0.19657, 0.19799, 0.19951, 0.20151, 0.20263, 0.20474, 0.20597, 0.20751, 0.20961, 0.21091, 0.21233, 0.2138, 0.2148, 0.21682, 0.21797, 0.21914, 0.22076, 0.22172, 0.22246, 0.2238, 0.2256, 0.22647, 0.22796, 0.22916, 0.23029, 0.23143, 0.23253, 0.23381, 0.23489, 0.23635, 0.23781, 0.23891, 0.23968, 0.24036, 0.24155, 0.24279, 0.24345, 0.24449, 0.24542, 0.24628, 0.24685, 0.24774, 0.24885, 0.2497, 0.25076, 0.25202, 0.25276, 0.25358, 0.25441, 0.25559, 0.25621, 0.2571, 0.25798, 0.25858, 0.25933, 0.25977, 0.26041, 0.26102, 0.26246, 0.26327, 0.26418, 0.26476, 0.26548, 0.26619, 0.26688, 0.26768, 0.26832, 0.26924, 0.27001, 0.27057, 0.27109, 0.27225, 0.27328, 0.27451, 0.27525, 0.27609, 0.27661, 0.27749, 0.27837, 0.27904, 0.2798, 0.28089, 0.28154, 0.28239, 0.28302, 0.28365, 0.28429, 0.28521, 0.28592, 0.28678, 0.28764, 0.28861, 0.28911, 0.28988, 0.2903, 0.29119, 0.29189, 0.29284, 0.29369, 0.29449, 0.29526, 0.29598, 0.29701, 0.29754, 0.29818, 0.29892, 0.29973, 0.30045, 0.30147, 0.30208, 0.30321, 0.30413, 0.30488, 0.30592, 0.30673, 0.30779, 0.30866, 0.3093, 0.31008, 0.31072, 0.31151, 0.31202, 0.31287, 0.31357, 0.31431, 0.31484, 0.3156, 0.31641, 0.31731, 0.31791, 0.31894, 0.31929, 0.31992, 0.32058, 0.32148, 0.3221, 0.32275, 0.32331, 0.32391, 0.32436, 0.325, 0.32556, 0.32629, 0.32684, 0.32731, 0.32812, 0.32916, 0.3296, 0.33019, 0.33068, 0.33156, 0.33213, 0.33277, 0.33335, 0.33409, 0.33461, 0.335, 0.33556, 0.33644, 0.33716, 0.33807, 0.33874, 0.33931, 0.33965, 0.34044, 0.34111, 0.34157, 0.34225, 0.34274, 0.34324, 0.344, 0.34475, 0.34532, 0.34593, 0.34668, 0.34726, 0.34787, 0.34843, 0.34931, 0.35016, 0.35064, 0.35137, 0.35188, 0.35237, 0.35311, 0.35394, 0.35418, 0.35456, 0.35509, 0.35544, 0.35598, 0.3564, 0.35672, 0.35721, 0.35771, 0.35834, 0.35896, 0.35939, 0.35994, 0.36069, 0.36164, 0.36204, 0.36267, 0.36327, 0.36366, 0.36444, 0.36481, 0.36536, 0.36583, 0.36631, 0.36648, 0.36715, 0.36773, 0.36826, 0.36901, 0.36981, 0.37036, 0.3711, 0.37166, 0.37211, 0.37268, 0.37335, 0.3737, 0.37427, 0.37463, 0.37507, 0.37563, 0.3766, 0.37741, 0.37814, 0.37878, 0.37938, 0.37996, 0.38065, 0.38092, 0.38167, 0.38221, 0.38273, 0.38343, 0.38431, 0.38483, 0.38533, 0.38594, 0.38674, 0.38716, 0.38769, 0.38818, 0.38861, 0.38895, 0.38927, 0.38955, 0.38995, 0.39047, 0.39117, 0.39192, 0.3928, 0.39348, 0.39407, 0.39486, 0.39525, 0.39604, 0.39651, 0.39726, 0.39775, 0.39844, 0.39881, 0.39916, 0.39965, 0.39992, 0.40053, 0.40103, 0.40143, 0.40187, 0.40219, 0.40267, 0.40309, 0.40359, 0.40398, 0.40442, 0.40502, 0.4056, 0.40611, 0.40649, 0.40697, 0.40779, 0.40825, 0.40879, 0.40917, 0.40974, 0.41016, 0.4106, 0.41111, 0.41156, 0.41212, 0.41255, 0.41292, 0.41317, 0.41373, 0.41411, 0.41458, 0.41484, 0.41512, 0.41568, 0.41606, 0.41642, 0.4169, 0.4174, 0.41783, 0.41827, 0.41889, 0.41955, 0.4199, 0.42022, 0.42087, 0.4215, 0.42204, 0.42247, 0.42296, 0.42332, 0.42375, 0.42435, 0.42492, 0.42544, 0.42596, 0.42641, 0.42709, 0.42753, 0.42804, 0.42828, 0.42873, 0.42949, 0.42988, 0.43031, 0.43063, 0.43096, 0.43129, 0.43176, 0.43228, 0.43271, 0.43319, 0.43344, 0.43405, 0.43448, 0.43505, 0.43553, 0.4359, 0.43623, 0.4366, 0.4371, 0.43758, 0.43802, 0.43845, 0.43897, 0.43927, 0.43974, 0.44027, 0.44075, 0.44125, 0.44188, 0.44223, 0.44257, 0.44318, 0.44363, 0.44429, 0.44484, 0.44536, 0.4457, 0.4461, 0.44635, 0.44669, 0.44712, 0.44765, 0.44802, 0.44849, 0.44902, 0.44942, 0.44983, 0.45021, 0.45078, 0.45113, 0.4516, 0.45195, 0.45248, 0.45289, 0.45344, 0.45396, 0.45442, 0.45476, 0.45524, 0.45564, 0.45603, 0.45646, 0.45689, 0.45714, 0.45759, 0.45802, 0.45839, 0.45913, 0.45933, 0.45969, 0.46027, 0.4606, 0.46108, 0.46161, 0.46203, 0.4625, 0.4629, 0.46329, 0.4638, 0.46437, 0.46475, 0.46529, 0.46568, 0.46588, 0.4663, 0.46661, 0.46678, 0.46718, 0.46785, 0.46853, 0.46882, 0.46928, 0.46967, 0.47013, 0.4705, 0.47096, 0.47131, 0.47165, 0.47206, 0.47258, 0.47301, 0.47348, 0.47391, 0.47425, 0.47479, 0.47517, 0.47565, 0.476, 0.47647, 0.47683, 0.47715, 0.47744, 0.47771, 0.47812, 0.4785, 0.4791, 0.47954, 0.47994, 0.48028, 0.48071, 0.48094, 0.48128, 0.4818, 0.48223, 0.48255, 0.48284, 0.48308, 0.48359, 0.48394, 0.48448, 0.48494, 0.48539, 0.48576, 0.48614, 0.48669, 0.48722, 0.48773, 0.48807, 0.48839, 0.48884, 0.4892, 0.48954, 0.49006, 0.49047, 0.49089, 0.49128, 0.49175, 0.49223, 0.49256, 0.49298, 0.49351, 0.49379, 0.49409, 0.49435, 0.4948, 0.49522, 0.49583, 0.49631, 0.49685, 0.49745, 0.49794, 0.49851, 0.49887, 0.49935, 0.49961, 0.50005, 0.50033, 0.50069, 0.50108, 0.50172, 0.50251, 0.50294, 0.50322, 0.50383, 0.5043, 0.50463, 0.505, 0.50525, 0.50576, 0.50613, 0.50647, 0.5071, 0.50758, 0.50802, 0.50832, 0.50877, 0.50917, 0.50941, 0.51005, 0.51064, 0.51093, 0.51132, 0.51191, 0.51224, 0.51264, 0.51312, 0.51351, 0.51377, 0.51415, 0.5146, 0.51487, 0.51529, 0.51568, 0.51603, 0.51647, 0.5167, 0.51705, 0.51736, 0.51766, 0.51794, 0.51831, 0.51861, 0.51885, 0.51932, 0.51989, 0.52055, 0.52086, 0.52133, 0.52182, 0.52213, 0.5228, 0.52302, 0.52335, 0.52367, 0.52409, 0.52437, 0.52476, 0.52502, 0.52534, 0.52562, 0.52599, 0.52649, 0.52691, 0.52728, 0.52787, 0.52831, 0.52867, 0.52923, 0.52951, 0.52991, 0.53048, 0.53083, 0.5312, 0.53163, 0.53209, 0.53261, 0.5331, 0.53348, 0.53389, 0.53451, 0.53492, 0.53543, 0.53574, 0.53617, 0.53657, 0.53698, 0.53751, 0.53819, 0.53854, 0.53907, 0.53939, 0.53968, 0.5401, 0.54066, 0.54099, 0.54125, 0.54174, 0.54229, 0.5427, 0.54315, 0.54346, 0.54421, 0.54468, 0.54514, 0.54553, 0.54599, 0.54647, 0.54679, 0.54724, 0.54761, 0.54797, 0.54849, 0.54877, 0.54931, 0.54983, 0.55021, 0.55069, 0.55119, 0.5515, 0.55183, 0.55223, 0.55282, 0.55342, 0.55386, 0.55426, 0.55451, 0.55499, 0.55543, 0.55603, 0.55633, 0.55689, 0.55733, 0.55764, 0.55791, 0.55828, 0.55893, 0.55936, 0.55957, 0.56023, 0.5607, 0.56107, 0.56149, 0.56182, 0.56216, 0.56254, 0.56282, 0.56322, 0.56374, 0.56419, 0.56456, 0.56484, 0.56526, 0.56591, 0.56641, 0.56689, 0.56733, 0.56763, 0.56814, 0.56892, 0.56952, 0.57023, 0.57087, 0.57131, 0.57178, 0.57236, 0.57292, 0.57349, 0.57407, 0.57455, 0.57486, 0.57517, 0.57562, 0.57615, 0.57639, 0.57688, 0.57718, 0.57755, 0.57811, 0.57845, 0.57885, 0.57925, 0.57968, 0.58026, 0.58056, 0.58096, 0.58136, 0.58192, 0.58238, 0.58285, 0.58313, 0.58351, 0.58401, 0.5844, 0.58474, 0.58509, 0.58534, 0.58561, 0.58598, 0.58634, 0.587, 0.58741, 0.58795, 0.5883, 0.58863, 0.58924, 0.58978, 0.5904, 0.59102, 0.59142, 0.59198, 0.59235, 0.59265, 0.59338, 0.59383, 0.59442, 0.59486, 0.59522, 0.59568, 0.59619, 0.5965, 0.59691, 0.59737, 0.59785, 0.59829, 0.5986, 0.5993, 0.59974, 0.60004, 0.60059, 0.60122, 0.60187, 0.60241, 0.60312, 0.60371, 0.60428, 0.60493, 0.60521, 0.6057, 0.60632, 0.60672, 0.60708, 0.60742, 0.60804, 0.60848, 0.60867, 0.60928, 0.6097, 0.61027, 0.6106, 0.61114, 0.61157, 0.61222, 0.61275, 0.61324, 0.61357, 0.61427, 0.61477, 0.61527, 0.61597, 0.6166, 0.61705, 0.61741, 0.6179, 0.61864, 0.61923, 0.61973, 0.62017, 0.62065, 0.62132, 0.62176, 0.62235, 0.62267, 0.62309, 0.62375, 0.62425, 0.6246, 0.62501, 0.62536, 0.62592, 0.62623, 0.62654, 0.62695, 0.62751, 0.62818, 0.62883, 0.6292, 0.62959, 0.63014, 0.6306, 0.63109, 0.63155, 0.6321, 0.63263, 0.63286, 0.63342, 0.63384, 0.63427, 0.63478, 0.63536, 0.63588, 0.63645, 0.63689, 0.63772, 0.63801, 0.63836, 0.6389, 0.63958, 0.63993, 0.64072, 0.64132, 0.64187, 0.64229, 0.64283, 0.64328, 0.64367, 0.64412, 0.64475, 0.64549, 0.6461, 0.6468, 0.64749, 0.648, 0.64852, 0.64897, 0.64943, 0.65006, 0.6505, 0.65121, 0.65203, 0.65272, 0.65342, 0.65409, 0.65498, 0.65553, 0.65618, 0.6568, 0.65722, 0.65791, 0.65852, 0.65899, 0.6597, 0.66042, 0.66073, 0.66141, 0.6622, 0.66259, 0.66316, 0.66369, 0.66457, 0.66541, 0.66624, 0.66674, 0.66741, 0.66803, 0.66858, 0.66914, 0.6697, 0.67034, 0.67097, 0.67135, 0.67199, 0.67269, 0.6732, 0.67386, 0.67452, 0.67519, 0.67559, 0.6762, 0.67665, 0.67753, 0.67814, 0.67866, 0.67932, 0.6797, 0.6806, 0.6815, 0.68213, 0.68287, 0.68398, 0.68495, 0.68577, 0.68633, 0.68734, 0.68786, 0.68849, 0.68948, 0.69045, 0.69109, 0.69194, 0.69282, 0.69358, 0.69452, 0.69496, 0.69586, 0.6966, 0.69746, 0.69811, 0.69912, 0.70019, 0.70112, 0.70211, 0.70312, 0.70392, 0.70467, 0.70527, 0.706, 0.70677, 0.70744, 0.70845, 0.70937, 0.7105, 0.71112, 0.71226, 0.71293, 0.71386, 0.71477, 0.71538, 0.71684, 0.71856, 0.71954, 0.72022, 0.7214, 0.72279, 0.72373, 0.72459, 0.72582, 0.72701, 0.72822, 0.72956, 0.73044, 0.73133, 0.73256, 0.73396, 0.73533, 0.73689, 0.73811, 0.7389, 0.74027, 0.74175, 0.74255, 0.74302, 0.74416, 0.74535, 0.74628, 0.74776, 0.74868, 0.75014, 0.75137, 0.75272, 0.75366, 0.75503, 0.75656, 0.75804, 0.75866, 0.75987, 0.76131, 0.76384, 0.76664, 0.76907, 0.77089, 0.7729, 0.77451, 0.77659, 0.77796, 0.77916, 0.78156, 0.78387, 0.78523, 0.78863, 0.79048, 0.79209, 0.79578, 0.79824, 0.80082, 0.80283, 0.80534, 0.80695, 0.80998, 0.81288, 0.81519, 0.81952, 0.82359, 0.82775, 0.8348, 0.83882, 0.84417, 0.84865, 0.85361, 0.86471, 0.88397, 0.90873, 0.97499], "deciles": [{"n": 1373, "rate": 0.2178}, {"n": 1373, "rate": 0.3379}, {"n": 1373, "rate": 0.3889}, {"n": 1372, "rate": 0.4286}, {"n": 1372, "rate": 0.4752}, {"n": 1372, "rate": 0.516}, {"n": 1372, "rate": 0.5714}, {"n": 1372, "rate": 0.6283}, {"n": 1372, "rate": 0.6647}, {"n": 1372, "rate": 0.7187}], "callback": {"threshold": 0.46, "recall": 0.7137, "precision": 0.5972, "share_called_back": 0.5912}}, "with_bp": {"label": "7 answers + blood pressure", "n_train": 54889, "n_test": 13723, "test_roc_auc": 0.7753, "intercept": 0.04244, "features": [{"name": "age_years", "label": "Age", "mean": 53.29729, "scale": 6.74756, "coef": 0.37195, "min": 29.7, "max": 64.9}, {"name": "sex", "label": "Sex (male)", "mean": 0.35054, "scale": 0.47714, "coef": -0.0033, "min": 0.0, "max": 1.0}, {"name": "bmi", "label": "BMI", "mean": 27.47606, "scale": 5.23913, "coef": 0.15935, "min": 11.7, "max": 69.5}, {"name": "smoking", "label": "Smoking", "mean": 0.08754, "scale": 0.28263, "coef": -0.0483, "min": 0.0, "max": 1.0}, {"name": "physical_activity", "label": "Physically active", "mean": 0.80329, "scale": 0.39751, "coef": -0.09523, "min": 0.0, "max": 1.0}, {"name": "diabetes_glucose", "label": "Diabetes / high blood sugar", "mean": 0.15063, "scale": 0.35769, "coef": 0.06941, "min": 0.0, "max": 1.0}, {"name": "ap_hi", "label": "Systolic BP", "mean": 126.67423, "scale": 16.74256, "coef": 0.98188, "min": 70.0, "max": 240.0}, {"name": "ap_lo", "label": "Diastolic BP", "mean": 81.29359, "scale": 9.46198, "coef": 0.11508, "min": 40.0, "max": 182.0}], "quantiles": [0.0198, 0.03377, 0.04063, 0.04525, 0.04969, 0.0538, 0.05605, 0.05854, 0.06237, 0.06497, 0.06764, 0.06924, 0.0721, 0.07411, 0.07881, 0.08081, 0.08259, 0.08374, 0.08642, 0.08862, 0.09149, 0.09411, 0.09668, 0.09812, 0.0994, 0.10122, 0.10327, 0.10632, 0.10818, 0.11041, 0.11239, 0.11392, 0.11562, 0.11721, 0.11854, 0.11988, 0.12095, 0.12265, 0.12436, 0.12556, 0.12622, 0.12805, 0.12974, 0.1315, 0.13248, 0.13363, 0.13452, 0.13554, 0.137, 0.13833, 0.13925, 0.14039, 0.14201, 0.14316, 0.14405, 0.1449, 0.14602, 0.14711, 0.14811, 0.14938, 0.15086, 0.15175, 0.15301, 0.15461, 0.15558, 0.15717, 0.15881, 0.16027, 0.16162, 0.16306, 0.16498, 0.16665, 0.16885, 0.16977, 0.17078, 0.17235, 0.17327, 0.17504, 0.17645, 0.17748, 0.17847, 0.17933, 0.18053, 0.18188, 0.18278, 0.18409, 0.18568, 0.18692, 0.18756, 0.1886, 0.18937, 0.19043, 0.1912, 0.19254, 0.19329, 0.19455, 0.19645, 0.19761, 0.19872, 0.19989, 0.20132, 0.20202, 0.20288, 0.20357, 0.20496, 0.20585, 0.20689, 0.20777, 0.20883, 0.20955, 0.21014, 0.21114, 0.21214, 0.21283, 0.21366, 0.21452, 0.21544, 0.21633, 0.21714, 0.21818, 0.21935, 0.21989, 0.22083, 0.22151, 0.222, 0.22255, 0.2232, 0.22398, 0.22468, 0.22562, 0.22637, 0.22722, 0.22801, 0.22871, 0.22941, 0.23017, 0.23098, 0.23186, 0.2328, 0.23332, 0.23448, 0.23517, 0.23559, 0.23635, 0.23759, 0.2382, 0.23886, 0.23918, 0.24009, 0.24087, 0.24153, 0.24222, 0.24297, 0.24361, 0.24451, 0.2453, 0.24598, 0.24676, 0.24752, 0.24814, 0.2488, 0.24937, 0.2501, 0.25076, 0.25149, 0.25206, 0.25314, 0.25385, 0.25439, 0.2551, 0.25591, 0.25629, 0.25682, 0.25743, 0.25824, 0.25897, 0.2595, 0.26002, 0.26058, 0.2613, 0.26187, 0.26264, 0.26322, 0.26399, 0.26478, 0.26544, 0.26684, 0.26786, 0.26855, 0.2693, 0.26992, 0.27056, 0.27117, 0.27205, 0.27259, 0.27336, 0.27455, 0.27519, 0.2759, 0.27682, 0.27754, 0.27851, 0.2792, 0.27967, 0.28021, 0.28104, 0.28198, 0.28251, 0.28295, 0.2838, 0.28428, 0.28536, 0.28623, 0.28712, 0.28789, 0.28859, 0.28935, 0.28993, 0.2908, 0.2914, 0.292, 0.29291, 0.29346, 0.29435, 0.2955, 0.29648, 0.29759, 0.29835, 0.29905, 0.29999, 0.30122, 0.30181, 0.30272, 0.30326, 0.30406, 0.30467, 0.3054, 0.30621, 0.30677, 0.30721, 0.30768, 0.3082, 0.30933, 0.31008, 0.31092, 0.31153, 0.31224, 0.31287, 0.31352, 0.31425, 0.31509, 0.31553, 0.31601, 0.31656, 0.31772, 0.31876, 0.3192, 0.31975, 0.32026, 0.32107, 0.32145, 0.32222, 0.32287, 0.32358, 0.32444, 0.32505, 0.32564, 0.32615, 0.3271, 0.32796, 0.32844, 0.329, 0.32946, 0.32988, 0.33047, 0.33084, 0.33152, 0.33199, 0.33238, 0.3329, 0.33335, 0.33407, 0.3345, 0.33532, 0.33596, 0.33683, 0.33754, 0.33844, 0.339, 0.33951, 0.34002, 0.34053, 0.34138, 0.34223, 0.34291, 0.34336, 0.3438, 0.3445, 0.34495, 0.3455, 0.34634, 0.34705, 0.34768, 0.34806, 0.34859, 0.34918, 0.34986, 0.35077, 0.35118, 0.35229, 0.35337, 0.354, 0.35444, 0.35509, 0.35553, 0.35601, 0.3564, 0.35725, 0.35773, 0.35848, 0.35904, 0.35949, 0.36053, 0.36146, 0.36206, 0.36253, 0.36283, 0.36346, 0.36414, 0.365, 0.3657, 0.36632, 0.36697, 0.36755, 0.36831, 0.36893, 0.36944, 0.37031, 0.37092, 0.37132, 0.37224, 0.37299, 0.3735, 0.3739, 0.37446, 0.37504, 0.37553, 0.37618, 0.37682, 0.37741, 0.37797, 0.37836, 0.37898, 0.3796, 0.38022, 0.38057, 0.38094, 0.38168, 0.38218, 0.38287, 0.38339, 0.3842, 0.38467, 0.38508, 0.38542, 0.38595, 0.3866, 0.38704, 0.38768, 0.38824, 0.38897, 0.38975, 0.39024, 0.39057, 0.39095, 0.39136, 0.39213, 0.39264, 0.39312, 0.39352, 0.3943, 0.39483, 0.39538, 0.39613, 0.39669, 0.39725, 0.39795, 0.3985, 0.39914, 0.40002, 0.40085, 0.40152, 0.40215, 0.40286, 0.40332, 0.4039, 0.40443, 0.40489, 0.40524, 0.40592, 0.40638, 0.40695, 0.40761, 0.40823, 0.40879, 0.40949, 0.40998, 0.4105, 0.41121, 0.41183, 0.41244, 0.41265, 0.41332, 0.41424, 0.41476, 0.41504, 0.41554, 0.4161, 0.41687, 0.41733, 0.41797, 0.41857, 0.41934, 0.4198, 0.42028, 0.42085, 0.42153, 0.42222, 0.42274, 0.42332, 0.42384, 0.42429, 0.42476, 0.42569, 0.42623, 0.42659, 0.42713, 0.42752, 0.42794, 0.4286, 0.42921, 0.42966, 0.43035, 0.43097, 0.43167, 0.4322, 0.43291, 0.43324, 0.43383, 0.43419, 0.43485, 0.4354, 0.43596, 0.43655, 0.43714, 0.43748, 0.43811, 0.43877, 0.43951, 0.44044, 0.44083, 0.44159, 0.44233, 0.44316, 0.44419, 0.44466, 0.44542, 0.44595, 0.44657, 0.44704, 0.44777, 0.44859, 0.44925, 0.44993, 0.45037, 0.45082, 0.45127, 0.45183, 0.45233, 0.45314, 0.45343, 0.45397, 0.45478, 0.45551, 0.45598, 0.45646, 0.45699, 0.45728, 0.45772, 0.45838, 0.45863, 0.45928, 0.45974, 0.46061, 0.46128, 0.46201, 0.46274, 0.46326, 0.46386, 0.46443, 0.46493, 0.46544, 0.46623, 0.46675, 0.46737, 0.46787, 0.46834, 0.46902, 0.46935, 0.46987, 0.47035, 0.47086, 0.47166, 0.47241, 0.47313, 0.47356, 0.47441, 0.47512, 0.47567, 0.47648, 0.47683, 0.47761, 0.47806, 0.47895, 0.47942, 0.47994, 0.48046, 0.48102, 0.48172, 0.48254, 0.48335, 0.48373, 0.4843, 0.48489, 0.48549, 0.48668, 0.4873, 0.48807, 0.48882, 0.48977, 0.49034, 0.49086, 0.49141, 0.49211, 0.49275, 0.49306, 0.49402, 0.49482, 0.49546, 0.49605, 0.49659, 0.49732, 0.49786, 0.49875, 0.49953, 0.50008, 0.50089, 0.50175, 0.5024, 0.50297, 0.50339, 0.50406, 0.50462, 0.50546, 0.50591, 0.50657, 0.50762, 0.50848, 0.50926, 0.51037, 0.5109, 0.51149, 0.51203, 0.51262, 0.51325, 0.51398, 0.51485, 0.51536, 0.51618, 0.51676, 0.51763, 0.51845, 0.51912, 0.51976, 0.52071, 0.52176, 0.52235, 0.52311, 0.52378, 0.5246, 0.52574, 0.52675, 0.52743, 0.5281, 0.52894, 0.52953, 0.53032, 0.53124, 0.53236, 0.53321, 0.53387, 0.53446, 0.5353, 0.53595, 0.5369, 0.53775, 0.53889, 0.54026, 0.54145, 0.54223, 0.54282, 0.54341, 0.54413, 0.54532, 0.54621, 0.54744, 0.54809, 0.54864, 0.54972, 0.55035, 0.55102, 0.55202, 0.55262, 0.55388, 0.55518, 0.55635, 0.55721, 0.55792, 0.55892, 0.56001, 0.56129, 0.56242, 0.56344, 0.56497, 0.56566, 0.56701, 0.56833, 0.56907, 0.57001, 0.57098, 0.57149, 0.57269, 0.57347, 0.57421, 0.57521, 0.57604, 0.57746, 0.57848, 0.58007, 0.58094, 0.58191, 0.5832, 0.58467, 0.5861, 0.58769, 0.58886, 0.58968, 0.59078, 0.5916, 0.59224, 0.59279, 0.59425, 0.59574, 0.59725, 0.59802, 0.59951, 0.60073, 0.60185, 0.60337, 0.60405, 0.60527, 0.60625, 0.60717, 0.60839, 0.60967, 0.61106, 0.61201, 0.61305, 0.61381, 0.61452, 0.61521, 0.6162, 0.61737, 0.61858, 0.61986, 0.62095, 0.62213, 0.62331, 0.62454, 0.62568, 0.62656, 0.62791, 0.62894, 0.62999, 0.6311, 0.63179, 0.633, 0.63402, 0.63526, 0.6363, 0.63751, 0.63845, 0.63916, 0.64003, 0.64139, 0.64222, 0.64361, 0.64494, 0.64628, 0.64798, 0.6489, 0.64993, 0.65135, 0.65225, 0.6533, 0.65434, 0.65526, 0.65648, 0.65722, 0.65806, 0.65887, 0.66023, 0.66125, 0.66247, 0.66377, 0.66596, 0.66736, 0.66913, 0.67063, 0.67147, 0.67337, 0.67425, 0.67509, 0.67634, 0.6779, 0.67949, 0.68006, 0.6814, 0.68191, 0.68305, 0.68414, 0.68482, 0.68616, 0.68697, 0.68776, 0.68851, 0.68927, 0.69034, 0.69119, 0.69182, 0.69275, 0.69383, 0.69548, 0.69666, 0.69724, 0.69811, 0.69904, 0.69976, 0.70029, 0.70153, 0.70212, 0.70351, 0.70429, 0.70522, 0.70641, 0.70735, 0.70824, 0.70897, 0.71072, 0.71155, 0.71238, 0.71333, 0.71401, 0.71535, 0.71625, 0.71714, 0.71831, 0.71948, 0.72105, 0.72222, 0.72329, 0.72461, 0.72546, 0.72674, 0.72777, 0.72861, 0.72986, 0.73073, 0.73175, 0.73263, 0.73329, 0.73438, 0.73509, 0.73615, 0.73692, 0.73778, 0.73898, 0.73992, 0.74055, 0.74194, 0.74307, 0.7439, 0.74493, 0.74581, 0.74698, 0.74807, 0.74908, 0.74975, 0.7504, 0.75148, 0.75221, 0.75316, 0.75459, 0.75535, 0.7559, 0.75719, 0.75832, 0.75938, 0.76056, 0.76178, 0.76229, 0.76376, 0.76449, 0.7656, 0.76685, 0.76763, 0.76887, 0.76971, 0.77085, 0.77186, 0.77282, 0.77385, 0.77515, 0.77613, 0.77754, 0.7784, 0.7799, 0.78091, 0.78162, 0.78253, 0.78348, 0.78418, 0.78533, 0.78635, 0.7873, 0.78833, 0.78891, 0.78968, 0.79044, 0.79136, 0.79261, 0.79381, 0.79463, 0.79564, 0.79646, 0.79748, 0.79899, 0.80055, 0.80153, 0.80296, 0.80437, 0.8053, 0.8061, 0.8071, 0.8078, 0.80846, 0.8095, 0.81064, 0.81154, 0.81293, 0.81411, 0.8152, 0.81613, 0.81692, 0.81791, 0.81936, 0.82024, 0.82133, 0.82251, 0.82388, 0.8251, 0.82594, 0.82705, 0.82806, 0.82918, 0.83031, 0.83148, 0.83229, 0.83329, 0.83434, 0.83592, 0.8369, 0.83818, 0.84027, 0.84132, 0.84241, 0.84318, 0.84432, 0.84529, 0.84615, 0.84685, 0.84829, 0.84975, 0.85069, 0.85224, 0.85356, 0.85437, 0.85532, 0.85619, 0.85718, 0.85854, 0.85977, 0.86103, 0.86205, 0.86316, 0.86429, 0.86522, 0.86659, 0.86853, 0.86934, 0.8707, 0.87212, 0.87321, 0.8742, 0.87546, 0.87662, 0.87792, 0.8787, 0.88003, 0.88126, 0.88279, 0.88415, 0.88504, 0.88678, 0.8877, 0.88939, 0.89043, 0.89171, 0.89337, 0.89492, 0.89612, 0.89726, 0.89912, 0.90001, 0.90111, 0.90246, 0.90375, 0.90502, 0.9062, 0.9077, 0.90991, 0.91118, 0.91251, 0.91392, 0.91565, 0.91677, 0.91818, 0.91965, 0.92028, 0.92137, 0.92298, 0.92384, 0.92546, 0.9267, 0.928, 0.92907, 0.93081, 0.93189, 0.93371, 0.93442, 0.93508, 0.93656, 0.93823, 0.94005, 0.94108, 0.9421, 0.94355, 0.94569, 0.94745, 0.94947, 0.95112, 0.95253, 0.95468, 0.95693, 0.95926, 0.96217, 0.96517, 0.96791, 0.96919, 0.97041, 0.97206, 0.97453, 0.97664, 0.97861, 0.98014, 0.98167, 0.98404, 0.98617, 0.98927, 0.99482, 0.99966], "deciles": [{"n": 1373, "rate": 0.1537}, {"n": 1373, "rate": 0.2214}, {"n": 1373, "rate": 0.2855}, {"n": 1372, "rate": 0.3375}, {"n": 1372, "rate": 0.4118}, {"n": 1372, "rate": 0.5051}, {"n": 1372, "rate": 0.6268}, {"n": 1372, "rate": 0.7405}, {"n": 1372, "rate": 0.8207}, {"n": 1372, "rate": 0.8448}], "callback": {"threshold": 0.37, "recall": 0.8422, "precision": 0.6282, "share_called_back": 0.6633}}}/*FORM_DATA_END*/;
+
+const $ = id => document.getElementById(id);
+const answers = { sex: null, smoking: null, physical_activity: null, diabetes_glucose: null };
+let result = null, view = 0;
+
+/* ---------- form wiring ---------- */
+document.querySelectorAll(".seg").forEach(seg => {
+  seg.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    answers[seg.dataset.k] = +b.dataset.v;
+    check();
+  });
+});
+["age", "height", "weight"].forEach(id => $(id).addEventListener("input", check));
+const RANGES = { age: [18, 100, "Age"], height: [120, 220, "Height"], weight: [30, 200, "Weight"] };
+
+function read() {
+  const v = id => $(id).value === "" ? null : +$(id).value;
+  return { age: v("age"), height: v("height"), weight: v("weight") };
+}
+
+function check() {
+  const r = read(); let problem = "";
+  const ids = ["age", "height", "weight"];
+  for (const id of ids) {
+    const [lo, hi, name] = RANGES[id], card = $("c-" + id);
+    const bad = r[id] !== null && (r[id] < lo || r[id] > hi);
+    card.classList.toggle("bad", bad);
+    if (bad && !problem) problem = `${name} should be between ${lo} and ${hi}.`;
+  }
+  const complete = ids.every(id => r[id] !== null) && Object.values(answers).every(x => x !== null);
+  $("msg").textContent = problem;
+  $("submit").disabled = !complete || !!problem;
+}
+
+/* ---------- scoring (logistic regression, exported by src/export_form.py) ---------- */
+function score(model, x) {
+  let z = model.intercept; const parts = [];
+  for (const f of model.features) {
+    const c = f.coef * (x[f.name] - f.mean) / f.scale;
+    z += c; parts.push({ name: f.name, label: f.label, c });
+  }
+  return { p: 1 / (1 + Math.exp(-z)), parts };
+}
+function percentile(model, p) {           // share of test-set people scoring below p, 0-100
+  const q = model.quantiles; let lo = 0, hi = q.length - 1;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (q[m] < p) lo = m + 1; else hi = m; }
+  return Math.max(0, Math.min(100, Math.round(lo / (q.length - 1) * 100)));
+}
+const clamp = (v, f) => Math.min(f.max, Math.max(f.min, v));
+
+$("submit").addEventListener("click", () => {
+  const r = read();
+  const x = { ...answers, age_years: r.age, bmi: r.weight / (r.height / 100) ** 2 };
+  const notes = [];
+  const qm = DATA.questionnaire;
+  const ageF = qm.features.find(f => f.name === "age_years");
+  if (x.age_years < ageF.min) notes.push(`Scored as age ${Math.round(ageF.min)}, the youngest in the study.`);
+  if (x.age_years > ageF.max) notes.push(`Scored as age ${Math.round(ageF.max)}, the oldest in the study.`);
+  const fit = m => { const y = { ...x }; m.features.forEach(f => y[f.name] = clamp(y[f.name], f)); return y; };
+
+  const q = score(qm, fit(qm));
+  result = { bmi: x.bmi, x, notes, q: { ...q, pct: percentile(qm, q.p), call: q.p >= qm.callback.threshold, m: qm } };
+  renderHero();
+  $("formScreen").hidden = true; $("resultScreen").hidden = false;
+  view = 0; renderChart();
+  window.scrollTo(0, 0);
+});
+$("edit").addEventListener("click", () => { $("resultScreen").hidden = true; $("formScreen").hidden = false; });
+$("next").addEventListener("click", () => {
+  if (view === 2) return restart();
+  view += 1; renderChart();
+});
+function restart() {                    // blank form, so the next person starts fresh
+  ["age", "height", "weight"].forEach(id => $(id).value = "");
+  Object.keys(answers).forEach(k => answers[k] = null);
+  document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", "false"));
+  result = null; view = 0; check();
+  $("resultScreen").hidden = true; $("formScreen").hidden = false;
+  window.scrollTo(0, 0);
+}
+[0, 1, 2].forEach(i => $("tab" + i).addEventListener("click", () => { view = i; renderChart(); }));
+
+/* ---------- result header ---------- */
+function renderHero() {
+  const main = result.q;
+  $("heroKey").textContent = "Your score is higher than";
+  $("heroBig").innerHTML = `${main.pct} <span>in 100 participants</span>`;
+  const col = main.call ? "var(--orange)" : "var(--blue)";
+  $("verdict").innerHTML = `<span class="dot" style="background:${col}"></span>` +
+    (main.call ? "Suggested: get your blood pressure checked. This is not a diagnosis."
+                : `Not flagged. This model misses ${Math.round((1 - main.m.callback.recall) * 100)} in 100 people with heart disease, so it is not an all-clear.`);
+  const c = $("compare");
+  c.hidden = false;
+  const row = (name, m) => `<tr><th scope="row">${name}</th><td>${fScore(m.callback, 1)}</td><td>${fScore(m.callback, 2)}</td></tr>`;
+  c.innerHTML = (result.notes.length ? `<p>${result.notes.map(esc).join(" ")}</p>` : "") +
+    `<table class="scores"><thead><tr><th scope="col">Model score (1 is perfect)</th><th scope="col">F1</th><th scope="col">F2</th></tr></thead>
+    <tbody>${row("Seven answers", DATA.questionnaire)}${row("With blood pressure", DATA.with_bp)}</tbody></table>`;
+}
+
+/* ---------- charts (inline SVG) ---------- */
+const NS = "http://www.w3.org/2000/svg";
+function svg(w, h, body, label) {
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${body}</svg>`;
+}
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+function renderChart() {
+  [0, 1, 2].forEach(i => $("tab" + i).setAttribute("aria-selected", i === view));
+  $("chart").setAttribute("aria-labelledby", "tab" + view);
+  $("next").textContent = view === 2 ? "Take test again" : "Next chart";
+  const c = [chartWhere, chartWhy, chartPeople][view]();
+  $("chart").innerHTML = c.html;
+  const plot = $("chart").querySelector(".plot");
+  plot.style.setProperty("--min", c.min + "px");
+  const W = 320, H = Math.round(plot.clientHeight * W / plot.clientWidth);
+  plot.innerHTML = c.draw(W, H);
+}
+addEventListener("resize", () => { if (result && !$("resultScreen").hidden) renderChart(); });
+
+/* 1. Where you stand: 100 people in score order, you highlighted */
+function chartWhere() {
+  const r = result.q;
+  const draw = (W, H) => {
+    // a 10 x 10 block when there is height for it, otherwise 5 rows of 20
+    const tall = (H - 24) / 10 >= W / 20;
+    const cols = tall ? 10 : 20, lines = 100 / cols;
+    const cell = Math.max(8, Math.min(W / cols, (H - 24) / lines));
+    const x0 = (W - cols * cell) / 2, y0 = Math.max(0, (H - 24 - lines * cell) / 2);
+    const cut = Math.round(100 * (1 - r.m.callback.share_called_back));
+    let body = `<text x="${x0}" y="${y0 + 12}" font-size="12" font-weight="650" fill="var(--ink)">Your seven answers</text>`;
+    for (let i = 0; i < 100; i++) {
+      const cx = x0 + (i % cols) * cell + cell / 2, cy = y0 + 20 + Math.floor(i / cols) * cell + cell / 2;
+      const you = i === Math.min(99, r.pct);
+      const called = i >= cut;
+      body += `<circle cx="${cx}" cy="${cy}" r="${you ? cell * 0.47 : cell * 0.31}" ` +
+        `fill="${you ? "var(--ink)" : called ? "var(--orange-soft)" : "var(--blue-soft)"}"` +
+        `${you ? ` stroke="var(--card)" stroke-width="2"` : ""}><title>${you ? "You" : `Person ${i + 1} of 100`}</title></circle>`;
+    }
+    return svg(W, H, body, `You score higher than ${r.pct} in 100 people`);
+  };
+  return { min: 108, draw, html: `<h2>Where you stand</h2>
+    <p class="lead">100 people from the study, read like text from the lowest score. You are the large dot.</p>
+    <div class="plot"></div>
+    <p class="foot"><span style="color:var(--orange)">●</span> suggested a blood pressure check &nbsp; <span style="color:var(--blue)">●</span> not flagged.
+    The cut-off is set to miss as few people as possible: it catches
+    ${Math.round(r.m.callback.recall * 100)} in 100 people who have heart disease.</p>
+    <p class="about"><b>About this model:</b> F1 ${fScore(r.m.callback, 1)} · F2 ${fScore(r.m.callback, 2)} at this cut-off
+    (1 is perfect; F2 gives more weight to not missing people).</p>` };
+}
+function fScore({ precision: p, recall: r }, beta) {
+  const b = beta * beta;
+  return ((1 + b) * p * r / (b * p + r)).toFixed(2);
+}
+
+function answerLabel(name) {
+  const x = result.x;
+  switch (name) {
+    case "age_years": {
+      const f = result.q.m.features.find(f => f.name === name);
+      const age = Math.round(x.age_years), used = Math.round(clamp(x.age_years, f));
+      return age === used ? `Age ${age}` : `Age ${age} (scored as ${used})`;
+    }
+    case "sex": return x.sex ? "Male" : "Female";
+    case "bmi": return `BMI ${x.bmi.toFixed(1)}`;
+    case "physical_activity": return x.physical_activity ? "Active" : "Not active";
+    case "diabetes_glucose": return x.diabetes_glucose ? "Diabetes / high sugar" : "No diabetes";
+    case "smoking": return x.smoking ? "Smoker" : "Non-smoker";
+  }
+  return name;
+}
+
+/* 2. What moves your score: contribution of each answer vs an average person */
+function chartWhy() {
+  const r = result.q;
+  const SMALL = 0.05, QUIRK = ["smoking"];
+  const shown = r.parts.filter(p => !QUIRK.includes(p.name));
+  const big = shown.filter(p => Math.abs(p.c) >= SMALL).sort((a, b) => Math.abs(b.c) - Math.abs(a.c));
+  const small = shown.filter(p => Math.abs(p.c) < SMALL);
+  const quirk = r.parts.filter(p => QUIRK.includes(p.name));
+  const n = Math.max(1, big.length + quirk.length);
+  const draw = (W, room) => {
+  const rowH = Math.max(28, Math.min(64, (room - 16) / n)), barH = Math.min(30, rowH * 0.57);
+  const labW = 118, mid = labW + (W - labW) / 2;
+  const maxC = Math.max(0.3, ...big.map(p => Math.abs(p.c)));
+  const sx = c => (c / maxC) * ((W - labW) / 2 - 6);
+  let body = `<line x1="${mid}" x2="${mid}" y1="0" y2="${Math.max(1, big.length) * rowH + 4}" stroke="var(--ink3)" stroke-width="1"/>`;
+  body += `<text x="${mid - 4}" y="-4" font-size="10.5" text-anchor="end" fill="var(--ink2)">lowers</text>`;
+  body += `<text x="${mid + 4}" y="-4" font-size="10.5" fill="var(--ink2)">raises</text>`;
+  big.forEach((p, i) => {
+    const y = i * rowH + 6 + (rowH - 28) / 2, w = Math.abs(sx(p.c)), x = p.c >= 0 ? mid : mid - w;
+    const nice = answerLabel(p.name);
+    const [main, extra] = nice.split(" (");
+    body += `<text x="0" y="${y + (extra ? 8 : 13)}" font-size="12" fill="var(--ink)">${esc(main)}</text>`;
+    if (extra) body += `<text x="0" y="${y + 21}" font-size="10.5" fill="var(--ink2)">(${esc(extra)}</text>`;
+    body += `<rect x="${x}" y="${y + 10 - barH / 2}" width="${Math.max(2, w)}" height="${barH}" rx="3" fill="${p.c >= 0 ? "var(--orange)" : "var(--blue)"}"><title>${esc(nice)}: ${p.c >= 0 ? "raises" : "lowers"} your score</title></rect>`;
+  });
+  if (!big.length) body += `<text x="${mid}" y="20" font-size="12" text-anchor="middle" fill="var(--ink2)">You are close to average on everything</text>`;
+  // smoking: answered and in the model, but no reliable effect in this dataset
+  quirk.forEach((p, k) => {
+    const y = (big.length + k) * rowH + 6 + (rowH - 28) / 2;
+    body += `<text x="0" y="${y + 13}" font-size="12" fill="var(--ink)">${esc(answerLabel(p.name))}</text>`;
+    body += `<text x="${mid}" y="${y + 13}" font-size="11" text-anchor="middle" fill="var(--ink3)">no reliable effect in this data ¹</text>`;
+  });
+  const H = n * rowH + 16, top = 10 + Math.max(0, (room - H) / 2);
+  return svg(W, Math.max(H, room), `<g transform="translate(0,${top})">${body}</g>`, "Contribution of each answer to your score");
+  };
+  const smallTxt = small.length ? `Little effect for you: ${small.map(p => answerLabel(p.name).replace(/^(?!BMI)./, c => c.toLowerCase())).join(", ")}.` : "";
+  return { min: n * 28 + 16, draw, html: `<h2>What moves your score</h2>
+    <p class="lead">Each bar compares your answer with an average person in the study.</p>
+    <div class="plot"></div>
+    <p class="foot">${smallTxt} ¹ Smoking is in the model, but few people in this dataset admitted to it, so it barely moves the score. In the two other datasets smokers were about 1.4 to 1.8 times as likely to have heart disease.</p>` };
+}
+
+/* 3. People like you: observed CVD rate by score decile */
+function chartPeople() {
+  const r = result.q, dec = r.m.deciles;
+  const yours = Math.min(9, Math.floor(r.pct / 10));
+  const rate = Math.round(dec[yours].rate * 100);
+  const draw = (W, room) => {
+  const H = Math.max(150, Math.min(400, room)), left = 26, base = H - 22, top = 18, bw = (W - left) / 10;
+  let body = "";
+  [0, 50, 100].forEach(v => {
+    const y = base - (base - top) * v / 100;
+    body += `<line x1="${left}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)"/>` +
+            `<text x="${left - 5}" y="${y + 4}" font-size="10" text-anchor="end" fill="var(--ink3)">${v}</text>`;
+  });
+  dec.forEach((d, i) => {
+    const h = (base - top) * d.rate, x = left + i * bw + 3;
+    const you = i === yours;
+    body += `<rect x="${x}" y="${base - h}" width="${bw - 6}" height="${h}" rx="3" ` +
+            `fill="${you ? "var(--ink)" : "var(--blue-soft)"}"><title>${i * 10}-${i * 10 + 10}%: ${Math.round(d.rate * 100)} in 100 had CVD</title></rect>`;
+    if (you) body += `<text x="${x + (bw - 6) / 2}" y="${base - h - 5}" font-size="12" font-weight="700" text-anchor="middle" fill="var(--ink)">${Math.round(d.rate * 100)}</text>`;
+  });
+  body += `<text x="${left}" y="${H - 4}" font-size="10.5" fill="var(--ink2)">lowest scores</text>` +
+          `<text x="${W}" y="${H - 4}" font-size="10.5" text-anchor="end" fill="var(--ink2)">highest scores</text>`;
+  return svg(W, H, body, `${rate} in 100 people in your score group had heart disease`);
+  };
+  return { min: 150, draw, html: `<h2>People who scored like you</h2>
+    <p class="lead">The study split into ten groups by score. In your group, <b>${rate} in 100</b> actually had heart disease.</p>
+    <div class="plot"></div>
+    <p class="foot">${r.m.n_test.toLocaleString()} people the model never saw in training. Half of them had heart disease, so compare groups with each other, not with your own chances.</p>` };
+}
+</script>
+</body>
+</html>
